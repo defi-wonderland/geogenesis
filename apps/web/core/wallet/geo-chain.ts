@@ -4,9 +4,10 @@ import { Environment } from '../environment';
 
 const chainId = Environment.getConfig().chainId;
 
-/**
- * @TODO: getGeoChain should handle the chainId. Currently we use chainId to switch between
- * TESTNET and MAINNET dynamically within the app. We should use a human-understandable label
- * like MAINNET or TESTNET instead though.
- */
-export const GEOGENESIS = chainId === '19411' ? getGeoChain('TESTNET') : getGeoChain('MAINNET');
+const networkForChain = (id: typeof chainId): 'TESTNET' | 'MAINNET' | 'LOCAL' => {
+  if (id === '19411') return 'TESTNET';
+  if (id === '1337') return 'LOCAL';
+  return 'MAINNET';
+};
+
+export const GEOGENESIS = getGeoChain(networkForChain(chainId), Environment.getConfig().rpc);

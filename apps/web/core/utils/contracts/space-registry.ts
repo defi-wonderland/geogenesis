@@ -3,12 +3,14 @@ import { type Hex } from 'viem';
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
 
 /**
- * SpaceRegistry address (Geo Testnet)
+ * SpaceRegistry address. Defaults to the Geo Testnet deployment; override via
+ * NEXT_PUBLIC_SPACE_REGISTRY_ADDRESS for local-dev (read from .deployments.json).
  */
-export const SPACE_REGISTRY_ADDRESS = '0xB01683b2f0d38d43fcD4D9aAB980166988924132' as const;
+export const SPACE_REGISTRY_ADDRESS = (process.env.NEXT_PUBLIC_SPACE_REGISTRY_ADDRESS ??
+  '0xB01683b2f0d38d43fcD4D9aAB980166988924132') as Hex;
 
 export const ZERO_ADDRESS_HEX = ZERO_ADDRESS as Hex;
-export const SPACE_REGISTRY_ADDRESS_HEX = SPACE_REGISTRY_ADDRESS as Hex;
+export const SPACE_REGISTRY_ADDRESS_HEX = SPACE_REGISTRY_ADDRESS;
 
 export const EMPTY_TOPIC = '0x0000000000000000000000000000000000000000000000000000000000000000' as const;
 export const EMPTY_TOPIC_HEX = EMPTY_TOPIC as Hex;

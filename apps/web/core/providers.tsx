@@ -23,14 +23,23 @@ const LazyWalletProvider = dynamic(() => import('./wallet').then(m => ({ default
   ssr: false,
 });
 
+// Skip the Privy provider in local-dev mode — local stack has no Privy/Pimlico,
+// and wallet.tsx swaps in an injected (MetaMask) wagmi config.
+const skipPrivy = process.env.NEXT_PUBLIC_IS_LOCAL_DEV === 'true';
+
 interface Props {
   children: React.ReactNode;
+}
+
+function MaybePrivy({ children }: { children: React.ReactNode }) {
+  if (skipPrivy) return <>{children}</>;
+  return <LazyPrivyProvider>{children}</LazyPrivyProvider>;
 }
 
 export function Providers({ children }: Props) {
   return (
     <CookiesProvider>
-      <LazyPrivyProvider>
+      <MaybePrivy>
         <ReactQueryProvider>
           <LazyWalletProvider>
             <SentryUserIdentifier />
@@ -44,7 +53,7 @@ export function Providers({ children }: Props) {
             </JotaiProvider>
           </LazyWalletProvider>
         </ReactQueryProvider>
-      </LazyPrivyProvider>
+      </MaybePrivy>
     </CookiesProvider>
   );
 }

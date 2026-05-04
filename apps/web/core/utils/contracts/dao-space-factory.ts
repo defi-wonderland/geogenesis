@@ -1,6 +1,11 @@
 import type { Hex } from 'viem';
 
-export const DAO_SPACE_FACTORY_ADDRESS = '0x19f56F9Ed2c2ED2B5884668E392DcA4396F7feBd' as const;
+/**
+ * DAOSpaceFactory address. Defaults to the Geo Testnet deployment; override via
+ * NEXT_PUBLIC_DAO_SPACE_FACTORY_ADDRESS for local-dev (read from .deployments.json).
+ */
+export const DAO_SPACE_FACTORY_ADDRESS = (process.env.NEXT_PUBLIC_DAO_SPACE_FACTORY_ADDRESS ??
+  '0x19f56F9Ed2c2ED2B5884668E392DcA4396F7feBd') as Hex;
 
 export type VotingSettings = {
   slowPathPercentageThreshold: bigint;

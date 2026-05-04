@@ -56,8 +56,24 @@ export function usePublish() {
       onSuccess,
       onError,
     }: MakeProposalOptions) => {
-      if (!smartAccount) return;
+      // eslint-disable-next-line no-console
+      console.log('[publish/make] called', {
+        hasSmartAccount: !!smartAccount,
+        smartAccountAddress: smartAccount?.account.address,
+        personalSpaceId,
+        valuesCount: valuesToPublish.length,
+        relationsCount: relations.length,
+        spaceId,
+        name,
+      });
+      if (!smartAccount) {
+        // eslint-disable-next-line no-console
+        console.warn('[publish/make] aborted: smartAccount is null');
+        return;
+      }
       if (!personalSpaceId) {
+        // eslint-disable-next-line no-console
+        console.warn('[publish/make] aborted: personalSpaceId missing — onboarding not complete');
         onError?.();
         dispatch({
           type: 'ERROR',
@@ -65,11 +81,21 @@ export function usePublish() {
         });
         return;
       }
-      if (valuesToPublish.length === 0 && relations.length === 0) return;
+      if (valuesToPublish.length === 0 && relations.length === 0) {
+        // eslint-disable-next-line no-console
+        console.warn('[publish/make] aborted: no values or relations to publish');
+        return;
+      }
 
       const space = await Effect.runPromise(getSpace(spaceId));
 
-      if (!space) return;
+      if (!space) {
+        // eslint-disable-next-line no-console
+        console.warn('[publish/make] aborted: getSpace returned null', { spaceId });
+        return;
+      }
+      // eslint-disable-next-line no-console
+      console.log('[publish/make] space resolved', { spaceId, type: space.type, address: space.address });
 
       const publish = Effect.gen(function* () {
         const ops = yield* Publish.prepareLocalDataForPublishing(valuesToPublish, relations, spaceId);

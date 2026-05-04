@@ -12,7 +12,7 @@ import {
   WALLETCONNECT_PROJECT_ID,
 } from './config';
 
-type SupportedChainId = '31337' | '80451' | '19411';
+type SupportedChainId = '1337' | '80451' | '19411';
 
 export type AppConfig = {
   chainId: SupportedChainId;
@@ -22,7 +22,7 @@ export type AppConfig = {
 };
 
 type IVars = Readonly<{
-  chainId: '19411' | '80451';
+  chainId: SupportedChainId;
   walletConnectProjectId: string;
   privyAppId: string;
   rpcEndpoint: string;
@@ -33,12 +33,18 @@ type IVars = Readonly<{
   bundlerRpcEndpointTestnet: string;
   accountAbstractionApiKey: string;
   isTestEnv: boolean;
+  isLocalDev: boolean;
   sentryDsn?: string;
 }>;
 
+const isLocalDev = process.env.NEXT_PUBLIC_IS_LOCAL_DEV === 'true';
+
 export const variables: IVars = {
-  chainId: '19411',
+  // Local-dev mode pins chainId to Anvil (31337); otherwise default to testnet.
+  // (No external env var consumed for chainId — keep config simple.)
+  chainId: isLocalDev ? '1337' : '19411',
   isTestEnv: TEST_ENV === 'true',
+  isLocalDev,
   privyAppId: PRIVY_APP_ID!,
   rpcEndpoint: RPC_ENDPOINT!,
   apiEndpoint: API_ENDPOINT!,
@@ -52,9 +58,12 @@ export const variables: IVars = {
 };
 
 export const getConfig = (): AppConfig => {
-  const rpc = variables.chainId === '19411' ? variables.rpcEndpointTestnet : variables.rpcEndpoint;
-  const api = variables.chainId === '19411' ? variables.apiEndpointTestnet : variables.apiEndpoint;
-  const bundler = variables.chainId === '19411' ? variables.bundlerRpcEndpointTestnet : variables.bundlerRpcEndpoint;
+  // Mainnet uses the unsuffixed env vars; testnet and local both use the *_TESTNET vars
+  // (local mode reuses the testnet keys so we don't proliferate a third env namespace).
+  const useTestnetVars = variables.chainId === '19411' || variables.chainId === '1337';
+  const rpc = useTestnetVars ? variables.rpcEndpointTestnet : variables.rpcEndpoint;
+  const api = useTestnetVars ? variables.apiEndpointTestnet : variables.apiEndpoint;
+  const bundler = useTestnetVars ? variables.bundlerRpcEndpointTestnet : variables.bundlerRpcEndpoint;
 
   return {
     chainId: variables.chainId,

@@ -168,6 +168,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@geoprotocol/geo-sdk@0.18.0": "patches/@geoprotocol%2Fgeo-sdk@0.18.0.patch",
+  },
   "overrides": {
     "permissionless": "^0.3.4",
   },

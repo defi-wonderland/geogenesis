@@ -8,6 +8,7 @@ import * as React from 'react';
 import { cva } from 'class-variance-authority';
 import { AnimatePresence, motion, useAnimation } from 'framer-motion';
 import { useSetAtom } from 'jotai';
+import { useAccount, useDisconnect } from 'wagmi';
 
 import { Cookie } from '~/core/cookie';
 import { useGeoProfile } from '~/core/hooks/use-geo-profile';
@@ -30,6 +31,8 @@ import { PrefetchLink as Link } from '~/design-system/prefetch-link';
 import { Skeleton } from '~/design-system/skeleton';
 
 import { avatarAtom, nameAtom, spaceIdAtom, stepAtom, topicIdAtom } from '../onboarding/dialog';
+
+const isLocalDev = process.env.NEXT_PUBLIC_IS_LOCAL_DEV === 'true';
 
 function useUser() {
   const { smartAccount, isLoading: isLoadingSmartAccount } = useSmartAccount();
@@ -57,7 +60,40 @@ function useResetOnboarding() {
   return resetOnboarding;
 }
 
-export function NavbarActions() {
+// Local-dev navbar — no Privy. Uses wagmi for connect state and disconnect.
+// Skips smart account, profile lookup, and the personal-space link to avoid
+// pulling in any Privy-dependent hooks.
+function NavbarActionsLocal() {
+  const { address, isConnected } = useAccount();
+  const { disconnect } = useDisconnect();
+  const spaceId = useSpaceId();
+
+  if (!isConnected || !address) {
+    return <GeoConnectButton />;
+  }
+
+  return (
+    <div className="flex items-center gap-4">
+      {spaceId && <ModeToggle />}
+      <Menu
+        trigger={
+          <div className="relative h-7 w-7 overflow-hidden rounded-full">
+            <Avatar value={address} size={28} />
+          </div>
+        }
+        sideOffset={12}
+        className="max-w-[165px]"
+      >
+        <AvatarMenuItem onClick={() => disconnect()}>
+          <p className="text-button">Disconnect</p>
+          <DisconnectWallet />
+        </AvatarMenuItem>
+      </Menu>
+    </div>
+  );
+}
+
+function NavbarActionsPrivy() {
   const [open, onOpenChange] = React.useState(false);
 
   const { isLoading: isUserLoading, profile, address } = useUser();
@@ -116,6 +152,10 @@ export function NavbarActions() {
       </Menu>
     </div>
   );
+}
+
+export function NavbarActions() {
+  return isLocalDev ? <NavbarActionsLocal /> : <NavbarActionsPrivy />;
 }
 
 const avatarMenuItemStyles = cva(

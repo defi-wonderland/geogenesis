@@ -1,0 +1,58 @@
+diff --git a/node_modules/@geoprotocol/geo-sdk/.bun-tag-d818a3c10ffdcfe7 b/.bun-tag-d818a3c10ffdcfe7
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/dist/contracts.js b/dist/contracts.js
+index 627bb75e0ac40144ef5550f4b2625db1c7d11bcb..52d3f57edaf4077f12b443ad7ad0da2d30b708d9 100644
+--- a/dist/contracts.js
++++ b/dist/contracts.js
+@@ -16,17 +16,29 @@ export const MAINNET = {
+     PLUGIN_SETUP_PROCESSOR_ADDRESS: '0xfcC0Aba63c1F1f887099EAB0d1A624A5B7A82Fc2',
+ };
+ /**
+- * Testnet contract addresses
++ * Testnet contract addresses.
++ *
++ * Patched for local-dev: NEXT_PUBLIC_SPACE_REGISTRY_ADDRESS and
++ * NEXT_PUBLIC_DAO_SPACE_FACTORY_ADDRESS (when set) override the testnet defaults
++ * so the SDK's create-space and similar flows target the local Anvil deployment.
+  */
++const _envSpaceRegistry =
++    typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_SPACE_REGISTRY_ADDRESS
++        ? process.env.NEXT_PUBLIC_SPACE_REGISTRY_ADDRESS
++        : null;
++const _envDaoSpaceFactory =
++    typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_DAO_SPACE_FACTORY_ADDRESS
++        ? process.env.NEXT_PUBLIC_DAO_SPACE_FACTORY_ADDRESS
++        : null;
+ export const TESTNET = {
+     SPACE_PLUGIN_REPO_ADDRESS: '0xE6eE188B3CDfBCA60152B1cC99BAafCf83bE57BE',
+     PERSONAL_SPACE_ADMIN_PLUGIN_REPO_ADDRESS: '0xc368129A081aE3d3dbB0C6DeC408FbB097b73aE2',
+     GOVERNANCE_PLUGIN_REPO_ADDRESS: '0x94A8FB48258E1094aa71fBc9F33196B7A9fFfb4f',
+     DAO_FACTORY_ADDRESS: '0xb138AE700C352BB1aC75688e8ceCB98CDDaa7F09',
+-    DAO_SPACE_FACTORY_ADDRESS: '0x19f56F9Ed2c2ED2B5884668E392DcA4396F7feBd',
++    DAO_SPACE_FACTORY_ADDRESS: _envDaoSpaceFactory || '0x19f56F9Ed2c2ED2B5884668E392DcA4396F7feBd',
+     ENS_REGISTRY_ADDRESS: '0xD065A680075d0e27777bAa63CFFf17e1713a19Df',
+     PLUGIN_SETUP_PROCESSOR_ADDRESS: '0x3C9be4b42B313318091344A261DCDCd02DCd5736',
+-    SPACE_REGISTRY_ADDRESS: '0xB01683b2f0d38d43fcD4D9aAB980166988924132',
++    SPACE_REGISTRY_ADDRESS: _envSpaceRegistry || '0xB01683b2f0d38d43fcD4D9aAB980166988924132',
+ };
+ export const EMPTY_SPACE_ID = '0x00000000000000000000000000000000';
+ //# sourceMappingURL=contracts.js.map
+\ No newline at end of file
+diff --git a/dist/src/graph/constants.js b/dist/src/graph/constants.js
+index 062db92431e3cdc26cfa2ea5519e83b72b7ba31a..cef047ccc47fca60a43482fd3f351522eb3a84b9 100644
+--- a/dist/src/graph/constants.js
++++ b/dist/src/graph/constants.js
+@@ -1,4 +1,11 @@
+-export const TESTNET_API_ORIGIN = 'https://testnet-api.geobrowser.io';
++// Patched for local-dev: NEXT_PUBLIC_API_ENDPOINT_TESTNET (when set) overrides the
++// hardcoded testnet origin so the SDK's IPFS uploads hit our local stack instead.
++// Strip /graphql suffix because the SDK appends paths like /ipfs/upload-edit at the origin level.
++const ENV_OVERRIDE =
++  typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_API_ENDPOINT_TESTNET
++    ? process.env.NEXT_PUBLIC_API_ENDPOINT_TESTNET.replace(/\/graphql\/?$/, '')
++    : null;
++export const TESTNET_API_ORIGIN = ENV_OVERRIDE || 'https://testnet-api.geobrowser.io';
+ export function getApiOrigin(network) {
+     if (network === 'TESTNET') {
+         return TESTNET_API_ORIGIN;
